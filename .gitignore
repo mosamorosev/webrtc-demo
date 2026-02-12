@@ -1,0 +1,15 @@
+# Build artifacts
+client/build/
+client/src/*.obj
+
+# Dependencies
+client/node_modules/
+server/node_modules/
+
+# Logs
+client/log/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
