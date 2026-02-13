@@ -26,25 +26,61 @@ The client uses a **split-compilation** approach with a C ABI boundary:
 
 ## Prerequisites
 
+- Windows 10/11
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) with C++ desktop development workload
 - Node.js 18+ with npm
-- WebRTC source tree with `out\release_x64` build (containing `webrtc.lib`)
-- Chromium's clang-cl (bundled in `third_party\llvm-build\Release+Asserts\bin`)
-- node-gyp headers installed (`node-gyp install`)
+- Git
 
-## Setup
+## Getting Started
 
-### 1. Server
+### 1. Install depot_tools
+
+```bash
+git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git
+set PATH=%CD%\depot_tools;%PATH%
+set DEPOT_TOOLS_WIN_TOOLCHAIN=0
+```
+
+Setting `DEPOT_TOOLS_WIN_TOOLCHAIN=0` tells the build system to use your local
+Visual Studio installation instead of Chromium's internal toolchain.
+
+### 2. Checkout WebRTC source
+
+```bash
+mkdir webrtc && cd webrtc
+fetch --nohooks webrtc
+gclient sync
+```
+
+### 3. Build WebRTC
+
+```bash
+cd src
+gn gen out/release_x64 --args="is_debug=false target_cpu=\"x64\" is_component_build=false"
+ninja -C out/release_x64 webrtc
+```
+
+This produces `out\release_x64\obj\webrtc.lib`.
+
+### 4. Clone the demo into the WebRTC source tree
+
+```bash
+cd src
+git clone https://github.com/mosamorosev/webrtc-demo.git demo
+```
+
+The demo must live at `src\demo\` so that `build.bat` can find WebRTC headers
+and `webrtc.lib` via relative paths.
+
+### 5. Install dependencies and build
 
 ```bash
 cd demo\server
 npm install
-```
 
-### 2. Client
-
-```bash
-cd demo\client
+cd ..\client
 npm install
+node-gyp install
 build.bat
 ```
 
